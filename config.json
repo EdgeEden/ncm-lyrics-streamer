@@ -1,0 +1,20 @@
+{
+  "server": {
+    "host": "0.0.0.0",
+    "port": 21863
+  },
+  "engine": {
+    "update_interval_ms": 50,
+    "offset_ms": 0,
+    "preferred_player": "cloudmusic.exe",
+    "allow_other_players": true,
+    "cache_lyrics": true
+  },
+  "ui": {
+    "theme": "dark",
+    "show_translation": true,
+    "show_roma": false,
+    "font_size": 28,
+    "scroll_duration_ms": 300
+  }
+}

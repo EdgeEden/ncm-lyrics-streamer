@@ -1,0 +1,3 @@
+"""
+NeteaseLyrics Server Package
+"""

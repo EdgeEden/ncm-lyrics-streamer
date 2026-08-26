@@ -1,0 +1,3 @@
+"""
+NeteaseLyrics Core Package
+"""

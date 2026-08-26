@@ -1,0 +1,4 @@
+winsdk>=1.0.0b10
+aiohttp>=3.9.0
+websockets>=12.0
+requests>=2.31.0

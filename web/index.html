@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>网易云音乐实时歌词推送看板</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+</head>
+<body class="theme-dark">
+  <!-- Dynamic Ambient Background -->
+  <div id="bg-blur" class="bg-blur"></div>
+  <div class="bg-overlay"></div>
+
+  <!-- Header / Navigation -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo-badge">
+        <span class="pulse-dot" id="status-dot"></span>
+        <span class="logo-text">NCM Lyrics Live</span>
+      </div>
+      <div class="connection-status" id="connection-status">正在连接...</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-icon" id="btn-obs-mode" title="OBS / 挂件透明模式">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+        <span>OBS 挂件</span>
+      </button>
+      <button class="btn btn-icon" id="btn-settings" title="偏好设置">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button class="btn btn-icon" id="btn-fullscreen" title="全屏">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+    <!-- Left: Track Information & Album Art -->
+    <aside class="track-panel" id="track-panel">
+      <div class="cover-wrapper">
+        <div class="cover-disc" id="cover-disc"></div>
+        <img id="track-cover" class="track-cover" src="https://p2.music.126.net/6y-UleORITEDbvrOLV0Q8A==/5639395138885805.jpg" alt="Album Cover">
+        <div class="playback-badge" id="playback-badge">
+          <span class="badge-icon">▶</span>
+          <span class="badge-text" id="playback-text">播放中</span>
+        </div>
+      </div>
+      <div class="track-details">
+        <h1 class="track-title" id="track-title">等待播放...</h1>
+        <h2 class="track-artist" id="track-artist">启动网易云音乐并播放歌曲</h2>
+        <div class="track-album" id="track-album"></div>
+      </div>
+
+      <!-- Playback Timeline Bar -->
+      <div class="timeline-container">
+        <div class="time-labels">
+          <span id="time-current">00:00</span>
+          <span id="time-duration">00:00</span>
+        </div>
+        <div class="progress-bar-bg" id="progress-bar-bg" title="点击进度条可直接定位跳转">
+          <div class="progress-bar-fill" id="progress-bar-fill"></div>
+        </div>
+      </div>
+
+      <!-- Quick Seek & Offset Controls -->
+      <div class="quick-controls-wrapper">
+        <div class="offset-quick-bar">
+          <span class="offset-title">进度跳转:</span>
+          <button class="btn btn-mini" id="seek-minus" title="快退 5 秒">-5s</button>
+          <button class="btn btn-mini" id="seek-zero" title="重置到歌曲开头 00:00">00:00</button>
+          <button class="btn btn-mini" id="seek-plus" title="快进 5 秒">+5s</button>
+        </div>
+        <div class="offset-quick-bar" style="margin-top: 6px;">
+          <span class="offset-title">时间微调:</span>
+          <button class="btn btn-mini" id="offset-minus" title="歌词提前 100ms">-100ms</button>
+          <span class="offset-value" id="offset-value">0ms</span>
+          <button class="btn btn-mini" id="offset-plus" title="歌词延后 100ms">+100ms</button>
+          <button class="btn btn-mini" id="offset-reset" title="重置微调">重置</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right: Immersive Lyrics Container -->
+    <section class="lyrics-panel" id="lyrics-panel">
+      <div class="lyrics-scroll-wrapper" id="lyrics-scroll-wrapper">
+        <div class="lyrics-list" id="lyrics-list">
+          <div class="lyric-item lyric-empty">
+            <p class="lyric-main">等待网易云音乐播放歌曲中...</p>
+            <p class="lyric-sub" style="margin-top: 12px; line-height: 1.6;">
+              若已在播放但未获取到歌词，请进入网易云音乐：<br>
+              <strong>右上角设置 ⚙️ -> 常规 -> 勾选「使用系统媒体传输控制 (SMTC)」</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- OBS Overlay Widget View (Alternative Compact Mode) -->
+  <div class="obs-widget-container" id="obs-widget-container" style="display: none;">
+    <div class="obs-widget-card">
+      <img id="obs-cover" class="obs-cover" src="" alt="cover">
+      <div class="obs-content">
+        <div class="obs-track-info" id="obs-track-info">歌名 - 歌手</div>
+        <div class="obs-current-lyric" id="obs-current-lyric">歌词等待中...</div>
+        <div class="obs-trans-lyric" id="obs-trans-lyric"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settings-modal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>偏好与显示设置</h3>
+        <button class="btn-close" id="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-item">
+          <label for="setting-font-size">歌词字号大小 (<span id="val-font-size">28px</span>)</label>
+          <input type="range" id="setting-font-size" min="18" max="48" value="28">
+        </div>
+        <div class="setting-item">
+          <label class="switch-label">
+            <span>显示双语翻译 (如果有)</span>
+            <input type="checkbox" id="setting-show-trans" checked>
+          </label>
+        </div>
+        <div class="setting-item">
+          <label class="switch-label">
+            <span>逐句歌词进度高亮</span>
+            <input type="checkbox" id="setting-line-progress" checked>
+          </label>
+        </div>
+        <div class="setting-item">
+          <label for="setting-align">歌词对齐方式</label>
+          <select id="setting-align">
+            <option value="left" selected>居左对齐 (推荐)</option>
+            <option value="center">居中对齐</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <label>WebSocket 地址</label>
+          <input type="text" id="setting-ws-url" value="ws://127.0.0.1:21863/ws" readonly class="input-readonly">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="btn-save-settings">保存并关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
